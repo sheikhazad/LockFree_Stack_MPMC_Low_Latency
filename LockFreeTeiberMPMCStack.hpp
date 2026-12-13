@@ -1,3 +1,12 @@
+/*TIPS:
+ACQUIRE: AFTER cant move BEFORE (this line)
+RELEASE: BEFORE cant move AFTER (this line)
+std::memory_order_acquire means-all the changes other threads did before their release operation
+(on the same atomic variable) (published with memory_order_release)—are visible to me after this line. 
+It becomes synchronization barrier—nothing after this line in current
+thread can be reordered to run before it.  
+         
+*/
 #pragma once
 
 #include <atomic>
