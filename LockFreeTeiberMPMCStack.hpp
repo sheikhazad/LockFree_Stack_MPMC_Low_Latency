@@ -1,11 +1,20 @@
-/*TIPS:
-ACQUIRE: AFTER cant move BEFORE (this line)
-RELEASE: BEFORE cant move AFTER (this line)
-std::memory_order_acquire means-all the changes other threads did before their release operation
-(on the same atomic variable) (published with memory_order_release)—are visible to me after this line. 
-It becomes synchronization barrier—nothing after this line in current
-thread can be reordered to run before it.  
-         
+/*
+    MEMORY ORDER TIPS:
+
+    ACQUIRE: Operations AFTER this line cannot move BEFORE it.
+    RELEASE: Operations BEFORE this line cannot move AFTER it.
+
+    ACQUIRE:
+    Changes made by another thread before its RELEASE operation
+    (on the same atomic variable) become visible to this thread
+    after the ACQUIRE operation, when they synchronise.
+
+    RELEASE:
+    All operations before this line are published to another thread
+    that performs a matching ACQUIRE operation.
+
+    Both establish synchronisation and prevent the relevant
+    memory operations from being reordered across the barrier.
 */
 #pragma once
 
