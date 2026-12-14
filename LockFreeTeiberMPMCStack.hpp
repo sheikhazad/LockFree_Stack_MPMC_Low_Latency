@@ -178,7 +178,8 @@ public:
         Node* old_head = head.load(std::memory_order_acquire); //(W)
         while (old_head) 
         {
-            //(X) reads old_head->next using relaxed ordering. It relies on the acquire load (W), 
+            //Synchronisation is between release and acquire only. No sync with relaxed.
+            //(X) reads old_head->next using relaxed ordering. It relies on the acquire load (W) above, 
             //or the acquire CAS failure (Z) from the previous iteration, to make the node's contents visible.
             Node* new_head = old_head->next.load(std::memory_order_relaxed); //(X)
     
