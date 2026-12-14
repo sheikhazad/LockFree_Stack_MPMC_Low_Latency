@@ -232,8 +232,11 @@ public:
             // so once we acquire the head pointer here, we are guaranteed to
             // observe a fully initialized node (including next and data).
             //->next is fully initialised BEFORE the release CAS that published new_node in Push(). 
-            //Once pop() does acquire on head (at (D) above or on CAS success below[CAS gurantees that we get correct old_head]), 
-            //it is guranteed to see correct value of next.
+           
+            // The acquire load at (D) synchronises with the release CAS in push() at (C)
+            // that published this node. Therefore, the node's data and next
+            // are visible, and we can read next using relaxed ordering.
+           
             // No additional acquire is needed for next because it is already
             // safely published by the release operation in push().
             Node* new_head = old_head->next.load(std::memory_order_relaxed); //(E-1)
