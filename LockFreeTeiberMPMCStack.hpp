@@ -169,6 +169,7 @@ public:
         }
     }
 
+   ////:::TIPS: acquire->relaxed->acquire->acquire ::::::
    //pop1(): Load outside the loop: 
    //Failed CAS updates old_head in (Z), we reuse it by dereferencing old_head->next in (X). 
    //Therefore, failure needs acquire semantics in (Z).
@@ -177,6 +178,8 @@ public:
         Node* old_head = head.load(std::memory_order_acquire); //(W)
         while (old_head) 
         {
+            //(X) reads old_head->next using relaxed ordering. It relies on the acquire load (W), 
+            //or the acquire CAS failure (Z) from the previous iteration, to make the node's contents visible.
             Node* new_head = old_head->next.load(std::memory_order_relaxed); //(X)
     
             if (head.compare_exchange_weak(
