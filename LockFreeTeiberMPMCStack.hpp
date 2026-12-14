@@ -168,9 +168,39 @@ public:
             // loop retries with the new value
         }
     }
+
+   //pop1(): Load outside the loop: 
+   //Failed CAS updates old_head in (Z), we reuse it by dereferencing old_head->next in (X). 
+   //Therefore, failure needs acquire semantics in (Z).
+   bool pop1(T& out) 
+   {
+        Node* old_head = head.load(std::memory_order_acquire); //(W)
+        while (old_head) 
+        {
+            Node* new_head = old_head->next.load(std::memory_order_relaxed); //(X)
+    
+            if (head.compare_exchange_weak(
+                    old_head,
+                    new_head,
+                    std::memory_order_acquire,  //(Y) as we dereference old_head to get data viz. old_head->data
+                    std::memory_order_acquire)) //(Z) acquire as we reuse and dereference updated/new old_head to get member "next" 
+                                                //viz. old_head->next in (X) in next iteration.
+            {
+                out = old_head->data;
+                return true;
+            }
+    
+            CPU_RELAX();
+        }
+
+        return false;
+    }
   
     //:::TIPS: acquire->relaxed->acquire->relaxed ::::::
-    bool pop(T& out) {
+    //pop2() : Load inside the loop: 
+    //Failed CAS updates old_head, but we discard it(relaxed in F-b). 
+    //The next iteration obtains a fresh pointer through an acquire load in (D).
+    bool pop2(T& out) {
 
        while (true) {   
         
